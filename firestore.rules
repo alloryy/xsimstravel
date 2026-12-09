@@ -1,0 +1,67 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    // Kategori KPI: boleh dibaca publik jika tidak diarsipkan
+    match /kpiCategories/{docId} {
+      allow read: if isAdmin() || resource.data.isArchived == false;
+      allow write: if false;
+    }
+
+    // Koleksi dengan status publikasi standar ('published' / 'draft')
+    match /kpiIndicators/{docId} {
+      allow read: if isAdmin() || (resource.data.status == 'published' && resource.data.isArchived == false);
+      allow write: if false;
+    }
+
+    match /kpiValues/{docId} {
+      allow read: if isAdmin() || (resource.data.status == 'published' && resource.data.isArchived == false);
+      allow write: if false;
+    }
+
+    match /reports/{docId} {
+      allow read: if isAdmin() || (resource.data.status == 'published' && resource.data.isArchived == false);
+      allow write: if false;
+    }
+
+    match /programs/{docId} {
+      allow read: if isAdmin() || (resource.data.status == 'published' && resource.data.isArchived == false);
+      allow write: if false;
+    }
+
+    match /locations/{docId} {
+      allow read: if isAdmin() || (resource.data.status == 'published' && resource.data.isArchived == false);
+      allow write: if false;
+    }
+
+    match /impacts/{docId} {
+      allow read: if isAdmin() || (resource.data.status == 'published' && resource.data.isArchived == false);
+      allow write: if false;
+    }
+
+    // SDGs menggunakan field publishStatus ('published' / 'draft')
+    match /sdgs/{docId} {
+      allow read: if isAdmin() || (resource.data.publishStatus == 'published' && resource.data.isArchived == false);
+      allow write: if false;
+    }
+
+    // Audit log hanya bisa dibaca Admin; penulisan hanya dari Firebase Admin SDK (Express backend)
+    match /auditLogs/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Blokir seluruh koleksi lain secara default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

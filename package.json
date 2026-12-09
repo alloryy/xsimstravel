@@ -1,0 +1,13 @@
+{
+  "name": "travelxism-sustainability-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Travelxism Sustainability Monitoring & Reporting Platform",
+  "scripts": {
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "preview:client": "npm --prefix client run preview",
+    "dev:server": "npm --prefix server run dev",
+    "start:server": "npm --prefix server start"
+  }
+}

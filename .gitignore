@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment & Credentials
+.env
+.env.*
+!.env.example
+client/.env
+client/.env.*
+!client/.env.example
+!client/.env.production.example
+server/.env
+server/.env.*
+!server/.env.example
+serviceAccountKey.json
+*service-account*.json
+
+# Build & Cache
+client/dist/
+.firebase/
+.vite/
+
+# Backups & Logs
+backups/
+*.log
+npm-debug.log*
