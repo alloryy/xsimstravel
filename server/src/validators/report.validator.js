@@ -14,6 +14,27 @@ export const reportMetadataSchema = z.object({
     .trim()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal publikasi harus YYYY-MM-DD'),
   status: z.enum(['draft', 'published']).default('draft'),
+  // Opsional saat menggunakan direct signed upload Supabase
+  filePath: z.string().trim().optional(),
+  fileUrl: z.string().trim().optional(),
+  fileName: z.string().trim().optional(),
+  fileSizeBytes: z.coerce.number().int().min(0).optional(),
+});
+
+export const signedUploadRequestSchema = z.object({
+  fileName: z
+    .string()
+    .trim()
+    .min(5, 'Nama file wajib diisi')
+    .refine((name) => name.toLowerCase().endsWith('.pdf'), 'Ekstensi file wajib .pdf'),
+  fileSizeBytes: z.coerce
+    .number()
+    .int()
+    .min(5, 'File PDF tidak valid atau kosong')
+    .max(10 * 1024 * 1024, 'Ukuran maksimal file PDF adalah 10 MB'),
+  contentType: z.literal('application/pdf', {
+    errorMap: () => ({ message: 'Tipe MIME file wajib application/pdf' }),
+  }),
 });
 
 export const reportStatusSchema = z.object({

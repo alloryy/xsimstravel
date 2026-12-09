@@ -49,8 +49,11 @@ export function getApiErrorMessage(error, fallback = 'Terjadi kesalahan saat mem
   if (error?.response?.data?.message) {
     return error.response.data.message;
   }
-  if (!error?.response) {
+  if (error?.isAxiosError && !error?.response) {
     return 'Tidak dapat terhubung ke server backend. Pastikan Express API sedang berjalan.';
+  }
+  if (error?.message) {
+    return error.message;
   }
   return fallback;
 }

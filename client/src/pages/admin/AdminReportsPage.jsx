@@ -77,7 +77,7 @@ export default function AdminReportsPage() {
     });
   }
 
-  function handleFileChange(e) {
+  async function handleFileChange(e) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
@@ -87,6 +87,15 @@ export default function AdminReportsPage() {
     if (file.size > 10 * 1024 * 1024) {
       setFormError('Ukuran maksimal file PDF adalah 10 MB.');
       return;
+    }
+    try {
+      const header = await file.slice(0, 5).text();
+      if (header !== '%PDF-') {
+        setFormError('Konten file tidak valid: bukan dokumen PDF asli.');
+        return;
+      }
+    } catch {
+      // Abaikan jika browser gagal membaca slice; backend tetap memvalidasi magic bytes
     }
     setFormError('');
     setModal((m) => ({ ...m, form: { ...m.form, file } }));
@@ -140,19 +149,44 @@ export default function AdminReportsPage() {
           mod.addDevAuditLog('report', id, 'create', `Menambahkan laporan "${f.title}"`);
         }
       } else {
-        const formData = new FormData();
-        formData.append('title', f.title);
-        formData.append('period', f.period);
-        formData.append('summary', f.summary);
-        formData.append('publisher', f.publisher);
-        formData.append('publishedAt', f.publishedAt);
-        formData.append('status', f.status);
-        if (f.file) formData.append('file', f.file);
+        const payload = {
+          title: f.title,
+          period: f.period,
+          summary: f.summary,
+          publisher: f.publisher,
+          publishedAt: f.publishedAt,
+          status: f.status,
+        };
+
+        if (f.file) {
+          // 1. Minta signed upload URL dari Express (bypass limit payload 4.5 MB Vercel)
+          const signRes = await api.post('/admin/reports/signed-upload', {
+            fileName: f.file.name,
+            fileSizeBytes: f.file.size,
+            contentType: 'application/pdf',
+          });
+          const { signedUrl, filePath, publicUrl, fileName } = signRes.data;
+
+          // 2. Unggah langsung file PDF ke Supabase Storage
+          const uploadRes = await fetch(signedUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/pdf' },
+            body: f.file,
+          });
+          if (!uploadRes.ok) {
+            throw new Error('Gagal mengunggah file PDF ke Supabase Storage.');
+          }
+
+          payload.filePath = filePath;
+          payload.fileUrl = publicUrl;
+          payload.fileName = fileName;
+          payload.fileSizeBytes = f.file.size;
+        }
 
         if (modal.isEdit) {
-          await api.put(`/admin/reports/${f.id}`, formData);
+          await api.put(`/admin/reports/${f.id}`, payload);
         } else {
-          await api.post('/admin/reports', formData);
+          await api.post('/admin/reports', payload);
         }
       }
 

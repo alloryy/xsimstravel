@@ -36,7 +36,7 @@ Arsitektur produksi menggunakan 3 layanan gratis **100% tanpa kartu kredit**:
    - `SUPABASE_BUCKET` = `travelxism-reports`
 6. Klik **Deploy**. Setelah selesai, buka `https://<nama-project-vercel>.vercel.app/api/health` dan pastikan mengembalikan `{"success":true,"status":"ok",...}`.
 
-> **Catatan Batas Upload Vercel Hobby:** Vercel Serverless membatasi ukuran body request hingga ±4,5 MB per unggahan. Pastikan PDF yang diunggah via Admin CMS berukuran di bawah 4 MB.
+> **Catatan Upload PDF > 4,5 MB di Vercel Hobby:** Aplikasi menggunakan *Direct Signed Upload URL* ke Supabase Storage dan redirect unduhan langsung, sehingga PDF hingga **10 MB** tetap berjalan lancar tanpa terbentur batas payload 4,5 MB Vercel.
 
 ---
 
