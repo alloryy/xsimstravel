@@ -51,7 +51,16 @@ const apiLimiter = rateLimit({
 
 app.use('/api', apiLimiter);
 
-// Health check untuk Render & monitoring
+// Root info endpoint (berguna saat membuka URL backend Vercel langsung)
+app.get('/', (_req, res) => {
+  res.json({
+    success: true,
+    service: 'Travelxism Sustainability API',
+    health: '/api/health',
+  });
+});
+
+// Health check untuk monitoring
 app.get('/api/health', (_req, res) => {
   res.json({
     success: true,

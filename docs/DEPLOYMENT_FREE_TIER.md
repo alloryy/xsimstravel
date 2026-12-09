@@ -1,9 +1,9 @@
 # Panduan Deployment Gratis (Opsi A — Tanpa Kartu Kredit)
 
-Arsitektur produksi menggunakan 3 layanan gratis:
+Arsitektur produksi menggunakan 3 layanan gratis **100% tanpa kartu kredit**:
 1. **Supabase Storage (Free 1 GB):** Penyimpanan file PDF laporan.
-2. **Render.com (Free Tier):** Hosting backend Express.js (`server/`).
-3. **Firebase Hosting & Firestore (Spark Plan):** Hosting React frontend (`client/dist`), Firebase Auth, dan database Cloud Firestore.
+2. **Vercel Hobby (Free Tier, tanpa kartu kredit):** Hosting backend Express.js (`server/`).
+3. **Firebase Hosting & Firestore (Spark Plan, tanpa kartu kredit):** Hosting React frontend (`client/dist`), Firebase Auth, dan database Cloud Firestore.
 
 ---
 
@@ -14,29 +14,29 @@ Arsitektur produksi menggunakan 3 layanan gratis:
 
 ---
 
-## Langkah 2 — Deploy Backend Express.js ke Render.com (Free Tier)
-1. Push seluruh kode proyek ke repositori GitHub (pastikan `.env` dan `serviceAccountKey.json` **tidak** ter-commit — sudah dilindungi [.gitignore](../.gitignore)).
-2. Masuk ke [Render Dashboard](https://dashboard.render.com):
-   - **Cara Cepat (Blueprint):** Klik **New + &rarr; Blueprint**, pilih repositori GitHub Anda (Render akan otomatis membaca file `render.yaml`), lalu isi variabel rahasia yang bertanda `sync: false` (`FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `ADMIN_EMAIL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`).
-   - **Cara Manual (Web Service):** Klik **New + &rarr; Web Service**, hubungkan repositori GitHub Anda dengan pengaturan berikut:
-   - **Root Directory:** `server`
-   - **Runtime:** `Node`
-   - **Build Command:** `npm install`
-   - **Start Command:** `npm start`
-   - **Instance Type:** `Free`
-4. Tambahkan **Environment Variables** di Render:
+## Langkah 2 — Deploy Backend Express.js ke Vercel (Gratis Tanpa Kartu Kredit)
+1. Push seluruh kode proyek ke repositori GitHub (`alloryy/xsimstravel`) — pastikan `.env` dan `serviceAccountKey.json` **tidak** ter-commit (sudah dilindungi [.gitignore](../.gitignore)).
+2. Buka [Vercel Dashboard](https://vercel.com) &rarr; login menggunakan akun GitHub `alloryy`.
+3. Klik **Add New... &rarr; Project** &rarr; **Import** repositori `alloryy/xsimstravel`.
+4. Pada konfigurasi proyek Vercel, atur:
+   - **Root Directory:** klik **Edit** dan pilih **`server`** *(wajib!)*
+   - **Framework Preset:** `Other`
+   - **Build Command:** biarkan kosong / default
+   - **Output Directory:** biarkan kosong / default
+   *(Vercel otomatis membaca `server/vercel.json` dan `server/api/index.js`).*
+5. Buka bagian **Environment Variables** dan isi dari [server/.env](../server/.env):
    - `NODE_ENV` = `production`
-   - `CLIENT_ORIGIN` = `https://<firebase-project-id>.web.app,https://<firebase-project-id>.firebaseapp.com` *(ganti dengan Project ID Firebase Anda, tanpa garis miring `/` di akhir)*
-   - `FIREBASE_PROJECT_ID` = *(dari `server/.env`)*
+   - `CLIENT_ORIGIN` = `https://travelxism-sustainability.web.app,https://travelxism-sustainability.firebaseapp.com`
+   - `FIREBASE_PROJECT_ID` = `travelxism-sustainability`
    - `FIREBASE_CLIENT_EMAIL` = *(dari `server/.env`)*
-   - `FIREBASE_PRIVATE_KEY` = *(tempel lengkap dengan `\n`)*
-   - `ADMIN_EMAIL` = *(email admin Anda)*
-   - `SUPABASE_URL` = *(Project URL Supabase)*
-   - `SUPABASE_SERVICE_ROLE_KEY` = *(service_role key Supabase)*
+   - `FIREBASE_PRIVATE_KEY` = *(tempel isi key lengkap dari `server/.env`)*
+   - `ADMIN_EMAIL` = *(dari `server/.env`)*
+   - `SUPABASE_URL` = *(dari `server/.env`)*
+   - `SUPABASE_SERVICE_ROLE_KEY` = *(dari `server/.env`)*
    - `SUPABASE_BUCKET` = `travelxism-reports`
-5. Setelah deploy selesai, salin URL service Render Anda (misal: `https://travelxism-api.onrender.com`) dan uji `https://travelxism-api.onrender.com/api/health`.
+6. Klik **Deploy**. Setelah selesai, buka `https://<nama-project-vercel>.vercel.app/api/health` dan pastikan mengembalikan `{"success":true,"status":"ok",...}`.
 
-> **Catatan Cold Start Render Free Tier:** Instance gratis Render akan tidur setelah 15 menit tanpa traffic, sehingga akses pertama setelah idle membutuhkan waktu ±20–45 detik. Frontend sudah dilengkapi pesan loading informatif untuk kondisi ini.
+> **Catatan Batas Upload Vercel Hobby:** Vercel Serverless membatasi ukuran body request hingga ±4,5 MB per unggahan. Pastikan PDF yang diunggah via Admin CMS berukuran di bawah 4 MB.
 
 ---
 
